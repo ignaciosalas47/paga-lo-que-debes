@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCents, parseCents } from './money';
+import { formatCents, parseCents, sanitizeAmount } from './money';
 import { splitBill } from './split';
 
 const pay = (name: string, pesos: number) => ({ name, paid: pesos * 100 });
@@ -14,6 +14,20 @@ describe('money', () => {
     expect(parseCents('')).toBe(0);
     expect(parseCents('-5')).toBe(-500);
     expect(parseCents('abc')).toBeNull();
+  });
+
+  it('filters typed or pasted amounts', () => {
+    expect(sanitizeAmount('abc')).toBe('');
+    expect(sanitizeAmount('12$')).toBe('12');
+    expect(sanitizeAmount('1😀2a')).toBe('12');
+    expect(sanitizeAmount('-5')).toBe('5');
+    expect(sanitizeAmount('1,,2')).toBe('1,2');
+    expect(sanitizeAmount('1..2')).toBe('1.2');
+    expect(sanitizeAmount('..')).toBe('');
+    expect(sanitizeAmount(',5')).toBe('0,5');
+    expect(sanitizeAmount('10,555')).toBe('10,55');
+    expect(sanitizeAmount('1.234,5.6')).toBe('1.234,56');
+    expect(sanitizeAmount('1.234,56')).toBe('1.234,56');
   });
 
   it('formats cents with two decimals', () => {

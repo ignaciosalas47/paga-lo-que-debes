@@ -24,6 +24,22 @@ export function parseCents(input: string): number | null {
   return sign ? -cents : cents;
 }
 
+/**
+ * Filters an amount while it is typed or pasted: keeps digits, dots and a single comma
+ * with at most two decimals. Full validation still happens in parseCents on Calculate.
+ */
+export function sanitizeAmount(input: string): string {
+  const text = input
+    .replace(/[^\d.,]/g, '')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^\./, '');
+  const comma = text.indexOf(',');
+  if (comma === -1) return text;
+  const whole = text.slice(0, comma) || '0';
+  const decimals = text.slice(comma + 1).replace(/[.,]/g, '').slice(0, 2);
+  return `${whole},${decimals}`;
+}
+
 /** Formats integer cents as "$ 1.234,56" (es-AR) using string operations only. */
 export function formatCents(cents: number): string {
   const abs = Math.abs(cents);

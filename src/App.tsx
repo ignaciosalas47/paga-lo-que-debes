@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Rise } from './components/Rise';
-import { formatCents, parseCents } from './lib/money';
+import { formatCents, parseCents, sanitizeAmount } from './lib/money';
 import { splitBill, type SplitResult } from './lib/split';
 import { resultToText, shareLine, whatsappUrl } from './lib/summary';
 import { useInView } from './lib/useInView';
@@ -15,6 +15,9 @@ interface Row {
 
 /** Must be at least as long as the `.reveal` exit transition in index.css. */
 const LEAVE_MS = 360;
+const NAME_MAX = 30;
+/** Fits "999.999.999,99". */
+const AMOUNT_MAX = 14;
 
 export default function App() {
   const nextId = useRef(2);
@@ -107,6 +110,7 @@ export default function App() {
                         className="field"
                         aria-label={`Nombre de la persona ${i + 1}`}
                         placeholder="Nombre"
+                        maxLength={NAME_MAX}
                         value={row.name}
                         onChange={(e) => editRow(row.id, { name: e.target.value })}
                       />
@@ -118,8 +122,9 @@ export default function App() {
                           inputMode="decimal"
                           placeholder="0,00"
                           disabled={row.name.trim() === ''}
+                          maxLength={AMOUNT_MAX}
                           value={row.amount}
-                          onChange={(e) => editRow(row.id, { amount: e.target.value })}
+                          onChange={(e) => editRow(row.id, { amount: sanitizeAmount(e.target.value) })}
                         />
                       </div>
                       <button
